@@ -1,0 +1,5 @@
+.terraform
+.terraform*
+personal.auto.tfvars
+*.tfstate
+*.tfstate*

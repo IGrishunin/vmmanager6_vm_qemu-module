@@ -1,0 +1,286 @@
+#=============================
+# Переменные для генерации имени ВМ
+#=============================
+variable "random_pet_length" {
+  type = number
+  description = "Количество слов в имени"
+  default = 3
+}
+variable "random_pet_separator" {
+  type = string
+  description = "Разделитель между словами"
+  default = "-"
+}
+#=============================
+# Переменные для генерации Пароля Администратора ВМ
+#=============================
+variable "random_password_length" {
+  type        = number
+  description = "Длинна пароля Администратора ВМ"
+  default     = 16
+
+  validation {
+    condition = var.random_password_length > 0
+    error_message = "Значение length должно быть больше, чем 0"
+  }
+}
+variable "random_password_special" {
+  type        = bool
+  description = "Использовать специальные символы в пароле Администратора ВМ"
+  default     = true
+}
+variable "random_password_override_special" {
+  type        = string
+  description = "Разрешённые специальные символы для генерации в пароле Администратора ВМ"
+  default     = "!@#$%&*()-_=+[]{}<>:?"
+
+  validation {
+    condition = can(regex("^[!@#$%&*()\\-_=+\\[\\]{}<>:?]+$", var.random_password_override_special))
+    error_message = "Строка может содрежать следующие символы: !@#$%&*()-_=+[]{}<>:?"
+  }
+}
+variable "random_password_min_lower" {
+  type        = number
+  description = "Минимальное количество символов в нижнем регистре в генерируемом пароле ВМ"
+  default     = 0
+}
+variable "random_password_min_upper" {
+  type        = number
+  description = "Минимальное количество символов в верхнем регистре в генерируемом пароле ВМ"
+  default     = 0
+}
+variable "random_password_min_numeric" {
+  type        = number
+  description = "Минимальное количество цифр в генерируемом пароле ВМ"
+  default     = 0
+}
+variable "random_password_min_special" {
+  type        = number
+  description = "Минимальное количество специальных символов в генерируемом пароле ВМ"
+  default     = 0
+}
+#=============================
+# Переменные для создания ВМ
+#=============================
+variable "name" {
+  type        = string
+  description = "Имя ВМ. Если не указано, то генерируется случайное название"
+  default     = ""
+}
+variable "os" {         
+  type        = number
+  description = "id Шаблона операционной системы"
+  default     = 1
+}
+variable "password" {      
+  type        = string
+  description = "Пароль Администратора ВМ. Если не указано, то генерируется случайный пароль"
+  default     = ""
+  sensitive = true
+}
+variable "org_domain" {
+  type        = string
+  description = "Суффикс домена организации. Например: example.com. Не используется, если явно указан domain"
+  default     = "example.com" 
+}
+variable "domain" {        
+  type        = string
+  description = "Доменное имя ВМ"
+  default     = ""
+}
+variable "desc" {          
+  type        = string
+  description = "Описание ВМ"
+  default     = "Terraform based VM"
+}
+variable "node" {          
+  type        = number
+  description = "Узел развёртывания ВМ. Если не указано, то выбирается автоматически"
+  default     = null
+}
+variable "cluster" {       
+  type        = number
+  description = "ID кластера. Если не указано, то выбирается кластер по умолчанию"
+  default     = null
+}
+variable "anti_spoofing" { 
+  type        = bool
+  description = "Защиты от IP/MAC-спуфинга на сетевом интерфейсе ВМ"
+  default     = true
+}
+variable "account" {       
+  type        = number
+  description = "ID пользователя - владельца ВМ"
+  default     = null
+}
+variable "cores" {         
+  type        = number
+  description = "Количество vCPU. Если не указано, то используется 1 vCPU"
+  default     = null
+
+  validation {
+    condition = var.cores == null || (var.cores > 0 && var.cores <= 240)
+    error_message = "Количество vCPU должно быть в диапазоне от 1 до 240 vCPU"
+  }
+}
+variable "memory" {        
+  type        = number
+  description = "Количество RAM в Mb. Если не указано, то используется 512 Mb"
+  default     = null
+
+  validation {
+    condition = var.memory == null || (var.memory >= 512 && var.memory <= 4194304)
+    error_message = "Количество RAM должно быть в диапазоне от 512 до 4194304 Mb"
+  }
+}
+variable "disks" {          
+  type = list(object({
+    disk_id     = optional(number)
+    name        = optional(string)
+    size_mib    = optional(number)
+    boot_order  = optional(number)
+    bus         = optional(string)
+    expand_part = optional(string)
+    storage     = optional(number)
+    tags        = optional(list(string))
+    is_main     = optional(bool)
+  }))
+  description = "Описание создаваемых дисков на ВМ. Хотя бы 1 диск должен быть указан, если не указан preset"
+  default = []
+
+  validation {
+    condition = alltrue([
+      for k in var.disks: k.bus == null || contains(["virtio", "scsi", "ide", "sata"], k.bus)
+    ])
+    error_message = "Значение bus может включать только: virtio,scsi,ide,sata"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.disks: k.expand_part == null || can(regex("^[a-zA-Z0-9-_/]+$", k.expand_part))
+    ])
+    error_message = "Название раздела для увеличения должно содержать только латинские буквы, цифры или символы -_/"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.disks : 
+      k.name == null || can(regex("^[a-zA-Z0-9][a-zA-Z0-9-_.]+$", k.name))
+    ])
+    error_message = "Название диска должна состоять как минимум из двух символов"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.disks : (
+        k.size_mib == null || k.size_mib >= 1024 && k.size_mib <= 9437184
+      )
+    ])
+    error_message = "Размер диска должен быть в диапазоне от 1024 до 9437184 Mb"
+  }
+  validation {
+    condition = length([
+      for k in var.disks : k.boot_order if k.boot_order != null
+    ]) == length(distinct([
+      for k in var.disks : k.boot_order if k.boot_order != null
+    ]))
+    error_message = "Значения boot_order у дисков не должны повторяться"
+  }
+  validation {
+    condition = length(distinct([
+      for i, k in var.disks :
+      (k.boot_order == null || k.boot_order == 0) ? i + 1 : k.boot_order
+    ])) == length(var.disks)
+    error_message = "Значения boot_order не должны повторяться с учётом авто-нумерации по порядку."
+  }
+  validation {
+    condition = alltrue([
+      for k in var.disks : k.disk_id != null || (k.size_mib != null && k.size_mib > 0)
+    ])
+    error_message = "Для нового диска (без disk_id) нужно указать size_mib > 0."
+  }
+  validation {
+    condition = length([
+      for k in var.disks : k.is_main if k.is_main == true
+    ]) == length(distinct([
+      for k in var.disks : k.is_main if k.is_main == true
+    ]))
+    error_message = "Значение is_main = true может быть указано только для одного диска"
+  }
+  validation {
+    condition = length(var.disks) == 0 || (
+      var.disks[0].boot_order == null || var.disks[0].boot_order == 1
+    )
+    error_message = "Первый диск в списке должен быть загрузочным (boot_order = 1 или не задан) — на него устанавливается ОС."
+  }
+}
+variable "cpu_mode" {
+  type        = string
+  description = "Режим работы CPU. Допустимые значения: default, host-model, host-passthrough"
+  default     = "default"
+
+  validation {
+    condition = contains(["host-model", "default", "host-passthrough"], var.cpu_mode)
+    error_message = "Использовано недопустимое значение. Допустимые значения: default, host-model, host-passthrough"
+  }
+}
+variable "preset" {
+  type        = number
+  description = "id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu_mode/disks, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu_mode/disks вручную."
+  default     = null
+}
+variable "custom_interfaces" {
+  type = list(object({
+    bridge   = string
+    ippool   = optional(number)
+    ip_count = optional(number)
+    ip_name  = optional(string)
+  }))
+  description = "Сетевой интерфейс: IP-адрес можно задать вручную (ip_name), либо выделить из пула (ippool). Если не указано, то создаётся интерфейс по умолчанию без IP"
+  default = []
+
+  validation {
+    condition = alltrue([
+      for k in var.custom_interfaces : (
+        (k.ippool != null && k.ip_count != null && k.ip_name == null) ||
+        (k.ippool == null && k.ip_count == null && k.ip_name != null) ||
+        (k.ippool != null && k.ip_count == null && k.ip_name == null)
+      )
+    ])
+    error_message = "Нельзя одновременно указывать ippool/ip_count и ip_name. Укажите либо ippool и ip_count, либо ip_name"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.custom_interfaces : (
+        k.ip_name == null || can(cidrhost("${k.ip_name}/32", 0))
+      )
+    ])
+    error_message = "ip_name должен быть валидным CIDR"
+  }
+}
+variable "vxlan" {
+  type = list(object({
+    id          = number
+    ipnet       = number
+    ipv4_number = optional(number, 1)
+  }))
+  description = "Подключение ВМ к сети VxLAN (можно использовать вместо или вместе с custom_interfaces)"
+  default = []
+  validation {
+    condition = length([
+      for k in var.vxlan : k.ipnet if k.ipnet != null
+    ]) == length(distinct([
+      for k in var.vxlan : k.ipnet if k.ipnet != null
+    ]))
+    error_message = "Нельзя указать несколько одинаковых ipnet"
+  }
+}
+
+variable "recipes" {
+  type = list(object({
+    recipe = number
+    recipe_params = optional(list(object({
+        name  = optional(string)
+        value = optional(string)
+    })), [])
+  }))
+  description = "Скрипт, выполняемый при создании ВМ, и его параметры"
+  default = []
+}
