@@ -10,8 +10,11 @@
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_random"></a> [random](#provider\_random) | 3.9.1 |
-| <a name="provider_vmmanager6"></a> [vmmanager6](#provider\_vmmanager6) | 0.0.34 |
+| <a name="provider_random"></a> [random](#provider\_random) | = 3.6.3 |
+| <a name="provider_vmmanager6"></a> [vmmanager6](#provider\_vmmanager6) | 1.0.0 |
+
+**Ссылка на провайдер**
+<a name="provider">https://github.com/IGrishunin/terraform-provider-vmmanager6</a>
 
 ## Modules
 
