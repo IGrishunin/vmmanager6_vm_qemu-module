@@ -33,7 +33,7 @@ resource "vmmanager6_vm_qemu" "vm" {
   cores         = var.cores
   memory        = var.memory
 
-  dynamic disks {
+  dynamic "disks" {
     for_each = var.disks
 
     content {
@@ -48,20 +48,25 @@ resource "vmmanager6_vm_qemu" "vm" {
       is_main     = disks.value.is_main
     }
   }
-  cpu_mode    = var.cpu_mode
-  preset      = var.preset
+  cpu_mode = var.cpu_mode
+  preset   = var.preset
 
-  dynamic custom_interfaces {
+  dynamic "custom_interfaces" {
     for_each = var.custom_interfaces
     content {
       bridge   = custom_interfaces.value.bridge
       ippool   = custom_interfaces.value.ippool
       ip_count = custom_interfaces.value.ip_count
-      ip_name  = custom_interfaces.value.ip_name
+      dynamic "ips" {
+        for_each = custom_interfaces.value.ips == null ? [] : custom_interfaces.value.ips
+        content {
+          ip_name = ips.value.ip_name
+        }
+      }
     }
   }
 
-  dynamic vxlan {
+  dynamic "vxlan" {
     for_each = var.vxlan
     content {
       id          = vxlan.value.id
@@ -70,16 +75,16 @@ resource "vmmanager6_vm_qemu" "vm" {
     }
   }
 
-  dynamic recipes {
+  dynamic "recipes" {
     for_each = var.recipes
     iterator = recipe_item
 
     content {
       recipe = recipe_item.value.recipe
 
-      dynamic recipe_params {
+      dynamic "recipe_params" {
         for_each = recipe_item.value.recipe_params
-        iterator = recipe_param  
+        iterator = recipe_param
 
         content {
           name  = recipe_param.value.name
@@ -95,7 +100,7 @@ resource "vmmanager6_vm_qemu" "vm" {
       error_message = "Задайте либо disks, либо preset."
     }
     precondition {
-      condition = var.preset == null || (var.cores == null && var.memory == null && var.cpu_mode == null && length(var.disks) == 0)
+      condition     = var.preset == null || (var.cores == null && var.memory == null && var.cpu_mode == null && length(var.disks) == 0)
       error_message = "Нельзя одновременно указывать preset и cores/memory/disks."
     }
   }
