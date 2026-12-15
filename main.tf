@@ -49,6 +49,7 @@ resource "vmmanager6_vm_qemu" "vm" {
     }
   }
   cpu_mode = var.cpu_mode
+  efi_boot = var.efi_boot
   preset   = var.preset
 
   dynamic "custom_interfaces" {

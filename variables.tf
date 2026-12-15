@@ -221,6 +221,11 @@ variable "cpu_mode" {
     error_message = "Использовано недопустимое значение. Допустимые значения: default, host-model, host-passthrough"
   }
 }
+variable "efi_boot" {
+  type        = bool
+  description = "Режим загрузки ВМ: false - Legacy BIOS, true - UEFI. Изменение значения приводит к пересозданию ВМ"
+  default     = false
+}
 variable "preset" {
   type        = number
   description = "id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu_mode/disks, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu_mode/disks вручную."
