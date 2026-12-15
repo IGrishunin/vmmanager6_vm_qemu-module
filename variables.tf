@@ -223,12 +223,22 @@ variable "cpu_mode" {
 }
 variable "efi_boot" {
   type        = bool
-  description = "Режим загрузки ВМ: false - Legacy BIOS, true - UEFI. Изменение значения приводит к пересозданию ВМ"
+  description = "Режим загрузки ВМ: false - Legacy BIOS, true - UEFI"
   default     = false
+}
+variable "gpu_passthrough_count" {
+  type        = number
+  description = "Количество GPU, пробрасываемых в ВМ: 0 - проброс выключен (по умолчанию). Изменение значения приводит к пересозданию ВМ"
+  default     = 0
+
+  validation {
+    condition     = var.gpu_passthrough_count >= 0
+    error_message = "Количество GPU не может быть отрицательным"
+  }
 }
 variable "preset" {
   type        = number
-  description = "id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu_mode/disks, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu_mode/disks вручную."
+  description = "id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu_mode/disks/gpu_passthrough_count, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu_mode/disks/gpu_passthrough_count вручную."
   default     = null
 }
 variable "custom_interfaces" {

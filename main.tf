@@ -50,6 +50,7 @@ resource "vmmanager6_vm_qemu" "vm" {
   }
   cpu_mode = var.cpu_mode
   efi_boot = var.efi_boot
+  gpu_passthrough_count = var.gpu_passthrough_count
   preset   = var.preset
 
   dynamic "custom_interfaces" {

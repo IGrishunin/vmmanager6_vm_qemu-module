@@ -38,7 +38,8 @@ No modules.
 | <a name="input_desc"></a> [desc](#input\_desc) | Описание ВМ | `string` | `"Terraform based VM"` | no |
 | <a name="input_disks"></a> [disks](#input\_disks) | Описание создаваемых дисков на ВМ. Хотя бы 1 диск должен быть указан, если не указан preset | <pre>list(object({<br/>    disk_id     = optional(number)<br/>    name        = optional(string)<br/>    size_mib    = optional(number)<br/>    boot_order  = optional(number)<br/>    bus         = optional(string)<br/>    expand_part = optional(string)<br/>    storage     = optional(number)<br/>    tags        = optional(list(string))<br/>    is_main     = optional(bool)<br/>  }))</pre> | `[]` | no |
 | <a name="input_domain"></a> [domain](#input\_domain) | Доменное имя ВМ | `string` | `""` | no |
-| <a name="input_efi_boot"></a> [efi\_boot](#input\_efi\_boot) | Режим загрузки ВМ: false - Legacy BIOS, true - UEFI. Изменение значения приводит к пересозданию ВМ | `bool` | `false` | no |
+| <a name="input_efi_boot"></a> [efi\_boot](#input\_efi\_boot) | Режим загрузки ВМ: false - Legacy BIOS, true - UEFI | `bool` | `false` | no |
+| <a name="input_gpu_passthrough_count"></a> [gpu\_passthrough\_count](#input\_gpu\_passthrough\_count) | Количество GPU, пробрасываемых в ВМ: 0 - проброс выключен (по умолчанию). Изменение значения приводит к пересозданию ВМ | `number` | `0` | no |
 | <a name="input_memory"></a> [memory](#input\_memory) | Количество RAM в Mb. Если не указано, то используется 512 Mb | `number` | `null` | no |
 | <a name="input_name"></a> [name](#input\_name) | Имя ВМ. Если не указано, то генерируется случайное название | `string` | `""` | no |
 | <a name="input_node"></a> [node](#input\_node) | Узел развёртывания ВМ. Если не указано, то выбирается автоматически | `number` | `null` | no |
