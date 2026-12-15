@@ -232,8 +232,8 @@ variable "gpu_passthrough_count" {
   default     = 0
 
   validation {
-    condition     = var.gpu_passthrough_count >= 0
-    error_message = "Количество GPU не может быть отрицательным"
+    condition     = var.gpu_passthrough_count >= 0 && var.gpu_passthrough_count <= 8
+    error_message = "Количество GPU должно быть в диапазоне от 0 до 8"
   }
 }
 variable "preset" {
