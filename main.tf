@@ -55,12 +55,12 @@ resource "vmmanager6_vm_qemu" "vm" {
     for_each = var.custom_interfaces
     content {
       bridge   = custom_interfaces.value.bridge
-      ippool   = custom_interfaces.value.ippool
-      ip_count = custom_interfaces.value.ip_count
       dynamic "ips" {
         for_each = custom_interfaces.value.ips == null ? [] : custom_interfaces.value.ips
         content {
-          ip_name = ips.value.ip_name
+          ippool   = ips.value.ippool
+          ip_count = ips.value.ip_count
+          ip_name  = ips.value.ip_name
         }
       }
     }

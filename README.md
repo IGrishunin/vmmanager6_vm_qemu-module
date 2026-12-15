@@ -13,9 +13,6 @@
 | <a name="provider_random"></a> [random](#provider\_random) | = 3.6.3 |
 | <a name="provider_vmmanager6"></a> [vmmanager6](#provider\_vmmanager6) | 1.0.0 |
 
-**Ссылка на провайдер**
-<a name="provider">https://github.com/IGrishunin/terraform-provider-vmmanager6</a>
-
 ## Modules
 
 No modules.
@@ -37,7 +34,7 @@ No modules.
 | <a name="input_cluster"></a> [cluster](#input\_cluster) | ID кластера. Если не указано, то выбирается кластер по умолчанию | `number` | `null` | no |
 | <a name="input_cores"></a> [cores](#input\_cores) | Количество vCPU. Если не указано, то используется 1 vCPU | `number` | `null` | no |
 | <a name="input_cpu_mode"></a> [cpu\_mode](#input\_cpu\_mode) | Режим работы CPU. Допустимые значения: default, host-model, host-passthrough | `string` | `"default"` | no |
-| <a name="input_custom_interfaces"></a> [custom\_interfaces](#input\_custom\_interfaces) | Сетевой интерфейс: несколько IP-адресов можно задать вручную (блоки ips с ip\_name), либо выделить из пула (ippool). Если не указано, то создаётся интерфейс по умолчанию без IP | <pre>list(object({<br/>    bridge   = string<br/>    ippool   = optional(number)<br/>    ip_count = optional(number)<br/>    ips = optional(list(object({<br/>      ip_name = string<br/>    })))<br/>  }))</pre> | `[]` | no |
+| <a name="input_custom_interfaces"></a> [custom\_interfaces](#input\_custom\_interfaces) | Сетевой интерфейс: несколько IP-адресов можно задать вручную (блоки ips с ip\_name), либо выделить из пула (блоки ips с ippool). Если не указано, то создаётся интерфейс по умолчанию без IP | <pre>list(object({<br/>    bridge   = string<br/>    ippool   = optional(number)<br/>    ip_count = optional(number)<br/>    ips = optional(list(object({<br/>      ip_name  = optional(string)<br/>      ippool   = optional(number)<br/>      ip_count = optional(number)<br/>    })))<br/>  }))</pre> | `[]` | no |
 | <a name="input_desc"></a> [desc](#input\_desc) | Описание ВМ | `string` | `"Terraform based VM"` | no |
 | <a name="input_disks"></a> [disks](#input\_disks) | Описание создаваемых дисков на ВМ. Хотя бы 1 диск должен быть указан, если не указан preset | <pre>list(object({<br/>    disk_id     = optional(number)<br/>    name        = optional(string)<br/>    size_mib    = optional(number)<br/>    boot_order  = optional(number)<br/>    bus         = optional(string)<br/>    expand_part = optional(string)<br/>    storage     = optional(number)<br/>    tags        = optional(list(string))<br/>    is_main     = optional(bool)<br/>  }))</pre> | `[]` | no |
 | <a name="input_domain"></a> [domain](#input\_domain) | Доменное имя ВМ | `string` | `""` | no |
@@ -57,7 +54,7 @@ No modules.
 | <a name="input_random_password_special"></a> [random\_password\_special](#input\_random\_password\_special) | Использовать специальные символы в пароле Администратора ВМ | `bool` | `true` | no |
 | <a name="input_random_pet_length"></a> [random\_pet\_length](#input\_random\_pet\_length) | Количество слов в имени | `number` | `3` | no |
 | <a name="input_random_pet_separator"></a> [random\_pet\_separator](#input\_random\_pet\_separator) | Разделитель между словами | `string` | `"-"` | no |
-| <a name="input_recipes"></a> [recipes](#input\_recipes) | Скрипт, выполняемый при создании ВМ, и его параметры | <pre>list(object({<br/>    recipe = number<br/>    recipe_params = optional(list(object({<br/>        name  = optional(string)<br/>        value = optional(string)<br/>    })), [])<br/>  }))</pre> | `[]` | no |
+| <a name="input_recipes"></a> [recipes](#input\_recipes) | Скрипт, выполняемый при создании ВМ, и его параметры | <pre>list(object({<br/>    recipe = number<br/>    recipe_params = optional(list(object({<br/>      name  = optional(string)<br/>      value = optional(string)<br/>    })), [])<br/>  }))</pre> | `[]` | no |
 | <a name="input_vxlan"></a> [vxlan](#input\_vxlan) | Подключение ВМ к сети VxLAN (можно использовать вместо или вместе с custom\_interfaces) | <pre>list(object({<br/>    id          = number<br/>    ipnet       = number<br/>    ipv4_number = optional(number, 1)<br/>  }))</pre> | `[]` | no |
 
 ## Outputs
