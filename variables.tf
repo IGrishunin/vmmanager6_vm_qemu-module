@@ -232,30 +232,64 @@ variable "custom_interfaces" {
     ippool   = optional(number)
     ip_count = optional(number)
     ips = optional(list(object({
-      ip_name = string
+      ip_name  = optional(string)
+      ippool   = optional(number)
+      ip_count = optional(number)
     })))
   }))
-  description = "Сетевой интерфейс: несколько IP-адресов можно задать вручную (блоки ips с ip_name), либо выделить из пула (ippool). Если не указано, то создаётся интерфейс по умолчанию без IP"
+  description = "Сетевой интерфейс: несколько IP-адресов можно задать вручную (блоки ips с ip_name), либо выделить из пула (блоки ips с ippool). Если не указано, то создаётся интерфейс по умолчанию без IP"
   default     = []
 
   validation {
     condition = alltrue([
-      for k in var.custom_interfaces : (
-        (k.ippool != null && k.ip_count != null && k.ips == null) ||
-        (k.ippool == null && k.ip_count == null && k.ips != null) ||
-        (k.ippool != null && k.ip_count == null && k.ips == null)
-      )
+      for k in var.custom_interfaces : alltrue([
+        for ip in (k.ips == null ? [] : k.ips) : (
+          (ip.ippool != null && ip.ip_count != null && ip.ip_name == null) ||
+          (ip.ippool == null && ip.ip_count == null && ip.ip_name != null) ||
+          (ip.ippool != null && ip.ip_count == null && ip.ip_name == null)
+        )  
+      ])
     ])
-    error_message = "Нельзя одновременно указывать ippool/ip_count и список ips. Укажите либо ippool и ip_count, либо один или несколько блоков ips с ip_name"
+    error_message = "Нельзя одновременно указывать ippool/ip_count и ip_name. Укажите либо ippool и ip_count, либо ip_name"
+  }
+  validation {
+    condition = length(flatten([
+      for k in var.custom_interfaces : [
+        for ip in (k.ips == null ? [] : k.ips) : ip.ip_name
+        if ip.ip_name != null
+      ]
+    ])) == length(distinct(flatten([
+      for k in var.custom_interfaces : [
+        for ip in (k.ips == null ? [] : k.ips) : ip.ip_name
+        if ip.ip_name != null
+      ]
+    ])))
+    error_message = "Нельзя указывать одинаковые ip_name для интерфейсов"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.custom_interfaces :
+      length([for ip in (k.ips == null ? [] : k.ips) : ip.ippool if ip.ippool != null])
+      == length(distinct([for ip in (k.ips == null ? [] : k.ips) : ip.ippool if ip.ippool != null]))
+    ])
+    error_message = "Нельзя указывать одинаковые ippool в пределах одного интерфейса."
   }
   validation {
     condition = alltrue([
       for k in var.custom_interfaces : alltrue([
-        for ip in k.ips == null ? [] : k.ips :
+        for ip in k.ips == null ? [] : k.ips : ip.ip_name == null ||
         can(cidrhost("${ip.ip_name}/32", 0))
       ])
     ])
     error_message = "ip_name в блоках ips должен быть валидным CIDR"
+  }
+  validation {
+    condition = length([
+      for k in var.custom_interfaces : k.bridge if k.bridge != null
+    ]) == length(distinct([
+      for k in var.custom_interfaces : k.bridge if k.bridge != null
+    ]))
+    error_message = "Нельзя привязывать разные интерфейсы к одному bridge"
   }
 }
 variable "vxlan" {
