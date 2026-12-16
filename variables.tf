@@ -5,6 +5,11 @@ variable "random_pet_length" {
   type        = number
   description = "Количество слов в имени"
   default     = 3
+
+  validation {
+    condition = var.random_pet_length > 0
+    error_message = "random_pet_length должен быть больше 0"
+  }
 }
 variable "random_pet_separator" {
   type        = string
@@ -43,21 +48,41 @@ variable "random_password_min_lower" {
   type        = number
   description = "Минимальное количество символов в нижнем регистре в генерируемом пароле ВМ"
   default     = 0
+
+  validation {
+    condition = var.random_password_min_lower >= 0
+    error_message = "random_password_min_lower не может быть отрицательным значением"
+  }
 }
 variable "random_password_min_upper" {
   type        = number
   description = "Минимальное количество символов в верхнем регистре в генерируемом пароле ВМ"
   default     = 0
+
+  validation {
+    condition = var.random_password_min_upper >= 0
+    error_message = "random_password_min_upper не может быть отрицательным значением"
+  }
 }
 variable "random_password_min_numeric" {
   type        = number
   description = "Минимальное количество цифр в генерируемом пароле ВМ"
   default     = 0
+
+  validation {
+    condition = var.random_password_min_numeric >= 0
+    error_message = "random_password_min_numeric не может быть отрицательным значением"
+  }
 }
 variable "random_password_min_special" {
   type        = number
   description = "Минимальное количество специальных символов в генерируемом пароле ВМ"
   default     = 0
+
+  validation {
+    condition = var.random_password_min_special >= 0
+    error_message = "random_password_min_special не может быть отрицательным значением"
+  }
 }
 #=============================
 # Переменные для создания ВМ
@@ -71,6 +96,11 @@ variable "os" {
   type        = number
   description = "id Шаблона операционной системы"
   default     = 1
+
+  validation {
+    condition = var.os > 0
+    error_message = "os должен быть больше 0"
+  }
 }
 variable "password" {
   type        = string
@@ -97,11 +127,21 @@ variable "node" {
   type        = number
   description = "Узел развёртывания ВМ. Если не указано, то выбирается автоматически"
   default     = null
+
+  validation {
+    condition = var.node == null || var.node >= 0
+    error_message = "node не может быть отрицательным значением"
+  }
 }
 variable "cluster" {
   type        = number
   description = "ID кластера. Если не указано, то выбирается кластер по умолчанию"
   default     = null
+
+  validation {
+    condition = var.cluster == null || var.cluster > 0
+    error_message = "cluster должен быть больше 0"
+  }
 }
 variable "anti_spoofing" {
   type        = bool
@@ -112,6 +152,11 @@ variable "account" {
   type        = number
   description = "ID пользователя - владельца ВМ"
   default     = null
+
+  validation {
+    condition = var.account == null || var.account > 0
+    error_message = "account должен быть больше 0"
+  }
 }
 variable "cores" {
   type        = number
@@ -119,7 +164,7 @@ variable "cores" {
   default     = null
 
   validation {
-    condition     = var.cores == null || (var.cores > 0 && var.cores <= 240)
+    condition     = var.cores == null || (var.cores >= 1 && var.cores <= 240)
     error_message = "Количество vCPU должно быть в диапазоне от 1 до 240 vCPU"
   }
 }
@@ -142,7 +187,6 @@ variable "disks" {
     bus         = optional(string)
     expand_part = optional(string)
     storage     = optional(number)
-    tags        = optional(list(string))
     is_main     = optional(bool)
   }))
   description = "Описание создаваемых дисков на ВМ. Хотя бы 1 диск должен быть указан, если не указан preset"
@@ -150,9 +194,21 @@ variable "disks" {
 
   validation {
     condition = alltrue([
+      for k in var.disks : k.storage == null || k.storage >= 0
+    ])
+    error_message = "storage не может быть отрицательным значением"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.disks: k.disk_id == null || k.disk_id > 0
+    ])
+    error_message = "disk_id должен быть больше 0"
+  }
+  validation {
+    condition = alltrue([
       for k in var.disks : k.bus == null || contains(["virtio", "scsi", "ide", "sata"], k.bus)
     ])
-    error_message = "Значение bus может включать только: virtio,scsi,ide,sata"
+    error_message = "Значение bus может включать только: virtio, scsi, ide, sata"
   }
   validation {
     condition = alltrue([
@@ -240,6 +296,11 @@ variable "preset" {
   type        = number
   description = "id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu_mode/disks/gpu_passthrough_count, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu_mode/disks/gpu_passthrough_count вручную."
   default     = null
+
+  validation {
+    condition     = var.preset == null || var.preset >= 0
+    error_message = "Preset не может быть отрицательным значением"
+  }
 }
 variable "custom_interfaces" {
   type = list(object({
@@ -255,6 +316,22 @@ variable "custom_interfaces" {
   description = "Сетевой интерфейс: несколько IP-адресов можно задать вручную (блоки ips с ip_name), либо выделить из пула (блоки ips с ippool). Если не указано, то создаётся интерфейс по умолчанию без IP"
   default     = []
 
+  validation {
+    condition = alltrue([
+      for k in var.custom_interfaces : alltrue([
+        for ip in (k.ips == null ? [] : k.ips): ip.ippool == null || ip.ippool >= 0
+      ])
+    ])
+    error_message = "ippool не может быть отрицательным значением"
+  }
+  validation {
+    condition = alltrue([
+      for k in var.custom_interfaces : alltrue([
+        for ip in (k.ips == null ? [] : k.ips): ip.ip_count == null || ip.ip_count > 0
+      ])
+    ])
+    error_message = "ip_count должен быть больше 0"
+  }
   validation {
     condition = alltrue([
       for k in var.custom_interfaces : alltrue([

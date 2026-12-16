@@ -44,7 +44,6 @@ resource "vmmanager6_vm_qemu" "vm" {
       bus         = disks.value.bus
       expand_part = disks.value.expand_part
       storage     = disks.value.storage
-      tags        = disks.value.tags
       is_main     = disks.value.is_main
     }
   }
