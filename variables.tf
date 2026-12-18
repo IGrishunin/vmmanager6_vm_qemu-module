@@ -413,3 +413,36 @@ variable "recipes" {
   description = "Скрипт, выполняемый при создании ВМ, и его параметры"
   default     = []
 }
+
+variable "firewall_rules" {
+  type = list(object({
+    direction = string
+    ports     = string
+    action    = optional(string, "drop")
+  }))
+  description = "Блокировка портов ВМ на файрволе узла. in — destination-порт, out — source-порт. ports: \"25\" или \"137-139\""
+  default     = []
+
+  validation {
+    condition     = alltrue([for k in var.firewall_rules : contains(["in", "out"], k.direction)])
+    error_message = "direction может быть только in или out."
+  }
+  validation {
+    condition = alltrue([
+      for k in var.firewall_rules : can(regex("^[0-9]{1,5}(-[0-9]{1,5})?$", k.ports))
+    ])
+    error_message = "ports задаётся как \"25\" или \"137-139\"."
+  }
+}
+
+variable "hot_plug" {
+  type        = bool
+  default     = null
+  description = "Увеличивать vCPU и RAM без перезагрузки ВМ. Резервирует часть RAM; уменьшение значений всё равно перезагружает ВМ"
+}
+
+variable "live_resize" {
+  type        = bool
+  default     = null
+  description = "Увеличивать размер дисков без перезагрузки ВМ (только блочное устройство). false — с перезагрузкой и увеличением раздела expand_part"
+}

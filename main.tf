@@ -47,10 +47,12 @@ resource "vmmanager6_vm_qemu" "vm" {
       is_main     = disks.value.is_main
     }
   }
-  cpu_mode = var.cpu_mode
-  efi_boot = var.efi_boot
+  cpu_mode              = var.cpu_mode
+  efi_boot              = var.efi_boot
   gpu_passthrough_count = var.gpu_passthrough_count
-  preset   = var.preset
+  preset                = var.preset
+  hot_plug              = var.hot_plug
+  live_resize           = var.live_resize
 
   dynamic "custom_interfaces" {
     for_each = var.custom_interfaces
@@ -92,6 +94,15 @@ resource "vmmanager6_vm_qemu" "vm" {
           value = recipe_param.value.value
         }
       }
+    }
+  }
+
+  dynamic "firewall_rules" {
+    for_each = var.firewall_rules
+    content {
+      direction = firewall_rules.value.direction
+      ports     = firewall_rules.value.ports
+      action    = firewall_rules.value.action
     }
   }
 
