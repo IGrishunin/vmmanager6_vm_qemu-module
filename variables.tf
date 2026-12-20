@@ -437,12 +437,24 @@ variable "firewall_rules" {
 
 variable "hot_plug" {
   type        = bool
-  default     = null
   description = "Увеличивать vCPU и RAM без перезагрузки ВМ. Резервирует часть RAM; уменьшение значений всё равно перезагружает ВМ"
+  default     = null
 }
 
 variable "live_resize" {
   type        = bool
-  default     = null
   description = "Увеличивать размер дисков без перезагрузки ВМ (только блочное устройство). false — с перезагрузкой и увеличением раздела expand_part"
+  default     = null
+}
+
+variable "is_protected" {
+  type = bool
+  description = "Защита ВМ от удаления"
+  default = false
+}
+
+variable "extended_protection" {
+  type = bool
+  description = "Запретить основные действия над VM"
+  default = false
 }

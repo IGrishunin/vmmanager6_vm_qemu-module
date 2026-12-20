@@ -53,6 +53,8 @@ resource "vmmanager6_vm_qemu" "vm" {
   preset                = var.preset
   hot_plug              = var.hot_plug
   live_resize           = var.live_resize
+  is_protected          = var.is_protected
+  extended_protection   = var.extended_protection
 
   dynamic "custom_interfaces" {
     for_each = var.custom_interfaces
@@ -114,6 +116,10 @@ resource "vmmanager6_vm_qemu" "vm" {
     precondition {
       condition     = var.preset == null || (var.cores == null && var.memory == null && var.cpu_mode == null && length(var.disks) == 0)
       error_message = "Нельзя одновременно указывать preset и cores/memory/disks."
+    }
+    precondition {
+      condition = var.extended_protection == false || (var.extended_protection == true && var.is_protected == true)
+      error_message = "is_protected не может быть false, если extended_protection указан true"
     }
   }
 }
