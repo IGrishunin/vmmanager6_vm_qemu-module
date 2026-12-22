@@ -487,5 +487,5 @@ variable "extended_protection" {
   type        = bool
   description = "Запретить основные действия над VM"
   default     = false
-  nullable = false
+  nullable    = false
 }
