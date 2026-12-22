@@ -486,7 +486,14 @@ variable "is_protected" {
 
 variable "extended_protection" {
   type        = bool
-  description = "Запретить основные действия над VM"
+  description = "Запретить основные действия над ВМ"
+  default     = false
+  nullable    = false
+}
+
+variable "prevent_destroy" {
+  type        = bool
+  description = "Запрет удаление ресурса ВМ"
   default     = false
   nullable    = false
 }
