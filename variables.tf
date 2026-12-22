@@ -5,6 +5,7 @@ variable "random_pet_length" {
   type        = number
   description = "Количество слов в имени"
   default     = 3
+  nullable    = false
 
   validation {
     condition = var.random_pet_length > 0
@@ -15,6 +16,7 @@ variable "random_pet_separator" {
   type        = string
   description = "Разделитель между словами"
   default     = "-"
+  nullable    = false
 }
 #=============================
 # Переменные для генерации Пароля Администратора ВМ
@@ -23,6 +25,7 @@ variable "random_password_length" {
   type        = number
   description = "Длинна пароля Администратора ВМ"
   default     = 16
+  nullable    = false
 
   validation {
     condition     = var.random_password_length > 0
@@ -33,11 +36,13 @@ variable "random_password_special" {
   type        = bool
   description = "Использовать специальные символы в пароле Администратора ВМ"
   default     = true
+  nullable    = false
 }
 variable "random_password_override_special" {
   type        = string
   description = "Разрешённые специальные символы для генерации в пароле Администратора ВМ"
   default     = "!@#$%&*()-_=+[]{}<>:?"
+  nullable    = false
 
   validation {
     condition     = can(regex("^[!@#$%&*()\\-_=+\\[\\]{}<>:?]+$", var.random_password_override_special))
@@ -48,6 +53,7 @@ variable "random_password_min_lower" {
   type        = number
   description = "Минимальное количество символов в нижнем регистре в генерируемом пароле ВМ"
   default     = 0
+  nullable    = false
 
   validation {
     condition = var.random_password_min_lower >= 0
@@ -58,6 +64,7 @@ variable "random_password_min_upper" {
   type        = number
   description = "Минимальное количество символов в верхнем регистре в генерируемом пароле ВМ"
   default     = 0
+  nullable    = false
 
   validation {
     condition = var.random_password_min_upper >= 0
@@ -68,6 +75,7 @@ variable "random_password_min_numeric" {
   type        = number
   description = "Минимальное количество цифр в генерируемом пароле ВМ"
   default     = 0
+  nullable    = false
 
   validation {
     condition = var.random_password_min_numeric >= 0
@@ -78,6 +86,7 @@ variable "random_password_min_special" {
   type        = number
   description = "Минимальное количество специальных символов в генерируемом пароле ВМ"
   default     = 0
+  nullable    = false
 
   validation {
     condition = var.random_password_min_special >= 0
@@ -91,11 +100,13 @@ variable "name" {
   type        = string
   description = "Имя ВМ. Если не указано, то генерируется случайное название"
   default     = ""
+  nullable    = false
 }
 variable "os" {
   type        = number
   description = "id Шаблона операционной системы"
   default     = 1
+  nullable    = false 
 
   validation {
     condition = var.os > 0
@@ -107,26 +118,31 @@ variable "password" {
   description = "Пароль Администратора ВМ. Если не указано, то генерируется случайный пароль"
   default     = ""
   sensitive   = true
+  nullable    = false
 }
 variable "org_domain" {
   type        = string
   description = "Суффикс домена организации. Например: example.com. Не используется, если явно указан domain"
   default     = "example.com"
+  nullable    = false
 }
 variable "domain" {
   type        = string
   description = "Доменное имя ВМ"
   default     = ""
+  nullable    = false
 }
 variable "desc" {
   type        = string
   description = "Описание ВМ"
   default     = "Terraform based VM"
+  nullable    = false
 }
 variable "node" {
   type        = number
   description = "Узел развёртывания ВМ. Если не указано, то выбирается автоматически"
   default     = null
+  nullable    = true
 
   validation {
     condition = var.node == null || var.node >= 0
@@ -137,6 +153,7 @@ variable "cluster" {
   type        = number
   description = "ID кластера. Если не указано, то выбирается кластер по умолчанию"
   default     = null
+  nullable    = true
 
   validation {
     condition = var.cluster == null || var.cluster > 0
@@ -147,11 +164,13 @@ variable "anti_spoofing" {
   type        = bool
   description = "Защиты от IP/MAC-спуфинга на сетевом интерфейсе ВМ"
   default     = true
+  nullable    = false
 }
 variable "account" {
   type        = number
   description = "ID пользователя - владельца ВМ"
   default     = null
+  nullable    = true
 
   validation {
     condition = var.account == null || var.account > 0
@@ -162,6 +181,7 @@ variable "cores" {
   type        = number
   description = "Количество vCPU. Если не указано, то используется 1 vCPU"
   default     = null
+  nullable    = true
 
   validation {
     condition     = var.cores == null || (var.cores >= 1 && var.cores <= 240)
@@ -172,6 +192,7 @@ variable "memory" {
   type        = number
   description = "Количество RAM в Mb. Если не указано, то используется 512 Mb"
   default     = null
+  nullable    = true
 
   validation {
     condition     = var.memory == null || (var.memory >= 512 && var.memory <= 4194304)
@@ -191,6 +212,7 @@ variable "disks" {
   }))
   description = "Описание создаваемых дисков на ВМ. Хотя бы 1 диск должен быть указан, если не указан preset"
   default     = []
+  nullable    = false
 
   validation {
     condition = alltrue([
@@ -271,6 +293,7 @@ variable "cpu_mode" {
   type        = string
   description = "Режим работы CPU. Допустимые значения: default, host-model, host-passthrough"
   default     = "default"
+  nullable    = false
 
   validation {
     condition     = contains(["host-model", "default", "host-passthrough"], var.cpu_mode)
@@ -281,6 +304,7 @@ variable "efi_boot" {
   type        = bool
   description = "Режим загрузки ВМ: false - Legacy BIOS, true - UEFI"
   default     = false
+  nullable    = false
 }
 variable "gpu_passthrough_count" {
   type        = number
@@ -296,6 +320,7 @@ variable "preset" {
   type        = number
   description = "id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu_mode/disks/gpu_passthrough_count, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu_mode/disks/gpu_passthrough_count вручную."
   default     = null
+  nullable    = true
 
   validation {
     condition     = var.preset == null || var.preset >= 0
@@ -305,8 +330,6 @@ variable "preset" {
 variable "custom_interfaces" {
   type = list(object({
     bridge   = string
-    ippool   = optional(number)
-    ip_count = optional(number)
     ips = optional(list(object({
       ip_name  = optional(string)
       ippool   = optional(number)
@@ -315,6 +338,7 @@ variable "custom_interfaces" {
   }))
   description = "Сетевой интерфейс: несколько IP-адресов можно задать вручную (блоки ips с ip_name), либо выделить из пула (блоки ips с ippool). Если не указано, то создаётся интерфейс по умолчанию без IP"
   default     = []
+  nullable    = false
 
   validation {
     condition = alltrue([
@@ -392,6 +416,7 @@ variable "vxlan" {
   }))
   description = "Подключение ВМ к сети VxLAN (можно использовать вместо или вместе с custom_interfaces)"
   default     = []
+  nullable    = false
   validation {
     condition = length([
       for k in var.vxlan : k.ipnet if k.ipnet != null
@@ -412,6 +437,7 @@ variable "recipes" {
   }))
   description = "Скрипт, выполняемый при создании ВМ, и его параметры"
   default     = []
+  nullable    = false
 }
 
 variable "firewall_rules" {
@@ -422,6 +448,7 @@ variable "firewall_rules" {
   }))
   description = "Блокировка портов ВМ на файрволе узла. in — destination-порт, out — source-порт. ports: \"25\" или \"137-139\""
   default     = []
+  nullable    = false
 
   validation {
     condition     = alltrue([for k in var.firewall_rules : contains(["in", "out"], k.direction)])
@@ -439,22 +466,26 @@ variable "hot_plug" {
   type        = bool
   description = "Увеличивать vCPU и RAM без перезагрузки ВМ. Резервирует часть RAM; уменьшение значений всё равно перезагружает ВМ"
   default     = null
+  nullable    = true
 }
 
 variable "live_resize" {
   type        = bool
   description = "Увеличивать размер дисков без перезагрузки ВМ (только блочное устройство). false — с перезагрузкой и увеличением раздела expand_part"
   default     = null
+  nullable    = true
 }
 
 variable "is_protected" {
-  type = bool
+  type        = bool
   description = "Защита ВМ от удаления"
-  default = false
+  default     = false
+  nullable    = false
 }
 
 variable "extended_protection" {
-  type = bool
+  type        = bool
   description = "Запретить основные действия над VM"
-  default = false
+  default     = false
+  nullable = false
 }
