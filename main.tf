@@ -121,6 +121,5 @@ resource "vmmanager6_vm_qemu" "vm" {
       condition = var.extended_protection == false || (var.extended_protection == true && var.is_protected == true)
       error_message = "is_protected не может быть false, если extended_protection указан true"
     }
-    prevent_destroy = var.prevent_destroy
   }
 }

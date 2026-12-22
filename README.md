@@ -52,7 +52,6 @@ No modules.
 | <a name="input_os"></a> [os](#input\_os) | id Шаблона операционной системы | `number` | `1` | no |
 | <a name="input_password"></a> [password](#input\_password) | Пароль Администратора ВМ. Если не указано, то генерируется случайный пароль | `string` | `""` | no |
 | <a name="input_preset"></a> [preset](#input\_preset) | id конфигурации ВМ. Конфигурация переопределяет настройки cores/memory/cpu\_mode/disks/gpu\_passthrough\_count, заданные выше. Указывайте preset ТОЛЬКО если не задаёте cores/memory/cpu\_mode/disks/gpu\_passthrough\_count вручную. | `number` | `null` | no |
-| <a name="input_prevent_destroy"></a> [prevent\_destroy](#input\_prevent\_destroy) | Запрет удаление ресурса ВМ | `bool` | `false` | no |
 | <a name="input_random_password_length"></a> [random\_password\_length](#input\_random\_password\_length) | Длинна пароля Администратора ВМ | `number` | `16` | no |
 | <a name="input_random_password_min_lower"></a> [random\_password\_min\_lower](#input\_random\_password\_min\_lower) | Минимальное количество символов в нижнем регистре в генерируемом пароле ВМ | `number` | `0` | no |
 | <a name="input_random_password_min_numeric"></a> [random\_password\_min\_numeric](#input\_random\_password\_min\_numeric) | Минимальное количество цифр в генерируемом пароле ВМ | `number` | `0` | no |

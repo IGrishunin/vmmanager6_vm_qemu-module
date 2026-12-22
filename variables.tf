@@ -490,10 +490,3 @@ variable "extended_protection" {
   default     = false
   nullable    = false
 }
-
-variable "prevent_destroy" {
-  type        = bool
-  description = "Запрет удаление ресурса ВМ"
-  default     = false
-  nullable    = false
-}
