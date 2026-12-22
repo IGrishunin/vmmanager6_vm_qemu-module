@@ -310,6 +310,7 @@ variable "gpu_passthrough_count" {
   type        = number
   description = "Количество GPU, пробрасываемых в ВМ: 0 - проброс выключен (по умолчанию). Изменение значения приводит к пересозданию ВМ"
   default     = 0
+  nullable    = false
 
   validation {
     condition     = var.gpu_passthrough_count >= 0 && var.gpu_passthrough_count <= 8
